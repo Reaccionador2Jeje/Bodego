@@ -1,0 +1,13 @@
+{
+  "data-root": "/var/lib/bodego",
+  "exec-root": "/run/bodego",
+  "pidfile": "/run/bodego/engine.pid",
+  "hosts": [
+    "unix:///run/bodego/engine.sock"
+  ],
+  "bridge": "none",
+  "iptables": false,
+  "ip6tables": false,
+  "containerd-namespace": "bodego",
+  "containerd-plugins-namespace": "bodego-plugins"
+}
