@@ -1,0 +1,41 @@
+name: Bodego CLI
+on:
+  push:
+    paths: ['cli/**', '.github/workflows/bodego-cli.yml']
+  pull_request:
+    paths: ['cli/**', '.github/workflows/bodego-cli.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish cli/v0.1.0 from master
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+          cache: false
+      - working-directory: cli
+        run: |
+          go vet ./...
+          go test ./...
+          go build -o /tmp/bodego ./cmd/bodego
+          /tmp/bodego --version
+  publish:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git tag cli/v0.1.0
+          git push origin refs/tags/cli/v0.1.0
+          curl --fail --retry 5 --retry-all-errors https://proxy.golang.org/github.com/!reaccionador2!jeje/!bodego/cli/@v/v0.1.0.info
