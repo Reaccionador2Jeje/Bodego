@@ -24,6 +24,6 @@ func TestNativeSocket(t *testing.T){
  for _,args:=range [][]string{{"ping"},{"ps","-a"},{"start","demo"}}{
   handled,err:=native("unix://"+p,args);if !handled||err!=nil{t.Fatalf("%v: %v %v",args,handled,err)}
  }
- handled,err:=native("unix://"+p,[]string{"run","alpine"});if handled||err!=nil{t.Fatal("unexpected handling")}
+ handled,err:=native("unix://"+p,[]string{"run","-it","alpine"});if handled||err!=nil{t.Fatal("unexpected handling")}
  _,err=native("unix://"+p,[]string{"inspect","missing"});if err==nil{t.Fatal("expected API error")}
 }
