@@ -1,0 +1,10 @@
+{
+  "hosts": [
+    "unix:///run/bodego.sock"
+  ],
+  "data-root": "/var/lib/bodego",
+  "exec-root": "/run/bodego",
+  "pidfile": "/run/bodego.pid",
+  "bridge": "bodego0",
+  "group": "root"
+}
