@@ -22,6 +22,7 @@ func main() {
    if _,err:=os.Stat(p);err==nil {host="unix://"+p}
   }
  }
+ if handled,err:=native(host,args);handled {if err!=nil {fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
  client:=os.Getenv("BODEGO_CLIENT")
  if client=="" {client="docker"}
  path,err:=exec.LookPath(client)
