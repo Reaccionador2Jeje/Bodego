@@ -11,7 +11,7 @@ import (
 func main() {
  args := os.Args[1:]
  if len(args)==1 && (args[0]=="--version" || args[0]=="-v") {
-  fmt.Println("Bodego 0.1.0-dev")
+  fmt.Println("Bodego 0.1.0-dev — Powered by NELRoot")
   return
  }
  host := os.Getenv("BODEGO_HOST")
@@ -22,6 +22,7 @@ func main() {
    if _,err:=os.Stat(p);err==nil {host="unix://"+p}
   }
  }
+ if len(args)>0 && args[0]=="hub"{if err:=hubCommand(host,args[1:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
  if handled,err:=native(host,args);handled {if err!=nil {fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
  client:=os.Getenv("BODEGO_CLIENT")
  if client=="" {client="docker"}
