@@ -6,6 +6,7 @@ import (
  "os/exec"
  "path/filepath"
  "syscall"
+ "strings"
 )
 
 func main() {
@@ -23,6 +24,11 @@ func main() {
   }
  }
  if len(args)>0 && args[0]=="hub"{if err:=hubCommand(host,args[1:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
+ if len(args)==2 && args[0]=="pull" && strings.HasPrefix(args[1],"nelroot/"){
+  id:=strings.TrimSuffix(strings.TrimPrefix(args[1],"nelroot/"),":latest")
+  if err:=hubCommand(host,[]string{"pull",id});err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+  return
+ }
  if handled,err:=native(host,args);handled {if err!=nil {fmt.Fprintln(os.Stderr,err);os.Exit(1)};return}
  client:=os.Getenv("BODEGO_CLIENT")
  if client=="" {client="docker"}
