@@ -3,7 +3,7 @@ on:
   push:
     branches: [bodego-engine]
   pull_request:
-    paths: ['cmd/bodegod/**', 'packaging/bodego/**', '.github/workflows/bodego-engine.yml']
+    paths: ['cli/**', 'cmd/bodegod/**', 'packaging/bodego/**', '.github/workflows/bodego-engine.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y libseccomp-dev libdevmapper-dev libapparmor-dev pkg-config
       - run: |
+          (cd cli && go test ./... && go vet ./...)
           mkdir -p dist
           go build -tags 'seccomp apparmor' -o dist/bodegod ./cmd/bodegod
           (cd cli && go build -o ../dist/bodego ./cmd/bodego)
