@@ -5,6 +5,7 @@
   "data-root": "/var/lib/bodego",
   "exec-root": "/run/bodego",
   "pidfile": "/run/bodego.pid",
-  "bridge": "bodego0",
-  "group": "root"
+  "group": "root",
+  "userland-proxy": false,
+  "containerd-namespace": "bodego"
 }
