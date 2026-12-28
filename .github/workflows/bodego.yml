@@ -1,0 +1,30 @@
+name: Bodego build
+on:
+  push:
+    branches: [bodego-runtime, master]
+  pull_request:
+    paths: ['cmd/bodego/**', 'packaging/bodego/**', '.github/workflows/bodego.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y libseccomp-dev libdevmapper-dev libapparmor-dev pkg-config
+      - run: |
+          mkdir -p dist
+          go build -o dist/bodego ./cmd/bodego
+          go build -tags 'seccomp apparmor' -o dist/bodegod ./cmd/dockerd
+          dist/bodego --version
+          dist/bodegod --version
+          cp packaging/bodego/* dist/
+          tar -czf bodego-linux-amd64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bodego-linux-amd64
+          path: bodego-linux-amd64.tar.gz

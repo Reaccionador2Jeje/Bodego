@@ -1,0 +1,16 @@
+[Unit]
+Description=Bodego container engine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/bodegod --config-file=/etc/bodego/daemon.json
+Delegate=yes
+KillMode=process
+Restart=on-failure
+LimitNOFILE=infinity
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target
