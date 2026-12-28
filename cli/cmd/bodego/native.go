@@ -17,6 +17,7 @@ import (
 
 func native(host string,args []string)(bool,error){
  if len(args)==0 || !strings.HasPrefix(host,"unix://"){return false,nil}
+ if args[0]=="run"{return nativeRun(host,args[1:])}
  method,path:="GET",""
  var body io.Reader
  stream:=false
@@ -29,7 +30,7 @@ func native(host string,args []string)(bool,error){
  case "logs":
   if len(args)!=2{return false,nil};path="/containers/"+url.PathEscape(args[1])+"/logs?stdout=1&stderr=1";stream=true
  case "network":
-  if len(args)!=2{return false,nil};if args[1]!="ls"{return false,nil};path="/networks"
+  if len(args)==2 && args[1]=="ls"{path="/networks"}else if len(args)==3 && args[1]=="create"{method="POST";path="/networks/create";b,_:=json.Marshal(map[string]string{"Name":args[2]});body=bytes.NewReader(b)}else if len(args)==3 && args[1]=="rm"{method="DELETE";path="/networks/"+url.PathEscape(args[2])}else{return false,nil}
  case "volume":
   if len(args)==2 && args[1]=="ls"{path="/volumes"}else if len(args)==3 && args[1]=="create"{method="POST";path="/volumes/create";b,_:=json.Marshal(map[string]string{"Name":args[2]});body=bytes.NewReader(b)}else if len(args)==3 && args[1]=="rm"{method="DELETE";path="/volumes/"+url.PathEscape(args[2])}else{return false,nil}
  case "rmi":
@@ -48,7 +49,7 @@ func native(host string,args []string)(bool,error){
  socket:=strings.TrimPrefix(host,"unix://")
  tr:=&http.Transport{DialContext:func(ctx context.Context,_,_ string)(net.Conn,error){return (&net.Dialer{Timeout:5*time.Second}).DialContext(ctx,"unix",socket)}}
  defer tr.CloseIdleConnections()
- client:=&http.Client{Transport:tr,Timeout:2*time.Minute}
+ client:=&http.Client{Transport:tr,Timeout:0}
  req,err:=http.NewRequest(method,"http://bodego"+path,body);if err!=nil{return true,err}
  if body!=nil{req.Header.Set("Content-Type","application/json")}
  resp,err:=client.Do(req);if err!=nil{return true,err};defer resp.Body.Close()
