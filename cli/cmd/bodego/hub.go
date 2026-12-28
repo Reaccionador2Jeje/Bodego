@@ -16,7 +16,7 @@ import (
  "time"
 )
 
-const defaultHub="https://nelroot-image-hub-production.up.railway.app"
+const defaultHub="https://nelroot-hub.cristopheriguaran-7.workers.dev"
 type hubEntry struct {
  ID string `json:"id"`
  Name string `json:"name"`
