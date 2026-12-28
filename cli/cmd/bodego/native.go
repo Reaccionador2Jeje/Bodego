@@ -21,6 +21,9 @@ func native(host string,args []string)(bool,error){
  var body io.Reader
  stream:=false
  switch args[0] {
+ case "create":
+  if len(args)<2 || strings.HasPrefix(args[1],"-"){return false,nil}
+  method="POST";path="/containers/create";b,_:=json.Marshal(map[string]any{"Image":args[1],"Cmd":args[2:]});body=bytes.NewReader(b)
  case "pull":
   if len(args)!=2{return false,nil};method="POST";path="/images/create?"+url.Values{"fromImage":{args[1]}}.Encode();stream=true
  case "logs":
