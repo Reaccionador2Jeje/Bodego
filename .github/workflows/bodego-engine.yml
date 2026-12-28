@@ -36,6 +36,7 @@ jobs:
           cp packaging/bodego/* dist/
           chmod +x dist/install.sh
           dist/bodegod --version
+          dist/bodegod --validate --config-file=dist/bodegod.json --containerd-plugins-namespace=plugins.bodego
           dist/bodego --version
           tar -czf bodego-engine-linux-${{ matrix.arch }}.tar.gz -C dist .
       - uses: actions/upload-artifact@v4

@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/bodegod --config-file=/etc/bodego/daemon.json
+ExecStart=/usr/local/bin/bodegod --config-file=/etc/bodego/daemon.json --containerd-plugins-namespace=plugins.bodego
 Delegate=yes
 KillMode=process
 Restart=on-failure

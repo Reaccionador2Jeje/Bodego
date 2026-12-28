@@ -7,6 +7,5 @@
   "pidfile": "/run/bodego.pid",
   "group": "root",
   "userland-proxy": false,
-  "containerd-namespace": "bodego",
-  "containerd-plugin-namespace": "plugins.bodego"
+  "containerd-namespace": "bodego"
 }
