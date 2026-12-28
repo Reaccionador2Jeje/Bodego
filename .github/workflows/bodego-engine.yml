@@ -5,11 +5,23 @@ on:
   pull_request:
     paths: ['cli/**', 'cmd/bodegod/**', 'packaging/bodego/**', '.github/workflows/bodego-engine.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested binaries to GitHub Releases
+        type: boolean
+        default: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -25,8 +37,33 @@ jobs:
           chmod +x dist/install.sh
           dist/bodegod --version
           dist/bodego --version
-          tar -czf bodego-engine-linux-amd64.tar.gz -C dist .
+          tar -czf bodego-engine-linux-${{ matrix.arch }}.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
         with:
-          name: bodego-engine-linux-amd64
-          path: bodego-engine-linux-amd64.tar.gz
+          name: bodego-engine-linux-${{ matrix.arch }}
+          path: bodego-engine-linux-${{ matrix.arch }}.tar.gz
+      - name: Build Debian package
+        run: |
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/etc/bodego pkg/lib/systemd/system
+          install -m755 dist/bodego dist/bodegod pkg/usr/bin/
+          sed 's|/usr/local/bin/bodegod|/usr/bin/bodegod|g' dist/bodegod.service > pkg/lib/systemd/system/bodegod.service
+          install -m644 dist/bodegod.json pkg/etc/bodego/daemon.json
+          printf 'Package: bodego\nVersion: 0.2.0~dev\nArchitecture: %s\nMaintainer: AtDev\nDepends: iptables, iproute2, containerd, runc\nDescription: Bodego container engine and CLI\n' "${{ matrix.arch }}" > pkg/DEBIAN/control
+          printf '/etc/bodego/daemon.json\n' > pkg/DEBIAN/conffiles
+          dpkg-deb --root-owner-group --build pkg "bodego_0.2.0-dev_${{ matrix.arch }}.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bodego-deb-${{ matrix.arch }}
+          path: '*.deb'
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.2.0-dev --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "Bodego 0.2.0 development" --notes "Development build; install and test before production use." release/*
