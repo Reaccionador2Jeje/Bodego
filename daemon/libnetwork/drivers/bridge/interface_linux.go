@@ -14,7 +14,7 @@ import (
 	"github.com/vishvananda/netlink"
 )
 
-const (
+var (
 	// DefaultBridgeName is the default name for the bridge interface managed
 	// by the driver when unspecified by the caller.
 	DefaultBridgeName = "docker0"
