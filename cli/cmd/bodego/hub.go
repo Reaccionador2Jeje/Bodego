@@ -39,7 +39,8 @@ type hubManifest struct {
 }
 func secureURL(s string)bool{u,e:=url.Parse(s);return e==nil&&u.Scheme=="https"&&u.Host!=""&&u.User==nil}
 func hubCommand(host string,args []string)error{
- if len(args)==0{return fmt.Errorf("usage: bodego hub list | search QUERY | pull ID")}
+ if len(args)>0 && args[0]=="shell"{return hubShell(host,args[1:])}
+ if len(args)==0{return fmt.Errorf("usage: bodego hub list | search QUERY | pull ID | shell ID [NAME]")}
  base:=os.Getenv("NELROOT_HUB_URL");if base==""{base=defaultHub}
  client:=&http.Client{Timeout:30*time.Minute,CheckRedirect:func(r *http.Request,via []*http.Request)error{if !secureURL(r.URL.String())||len(via)>=10{return fmt.Errorf("unsafe redirect")};return nil}}
  get:=func(s string)(*http.Response,error){if !secureURL(s){return nil,fmt.Errorf("HTTPS required")};r,e:=client.Get(s);if e!=nil{return nil,e};if r.StatusCode!=200{r.Body.Close();return nil,fmt.Errorf("hub HTTP %d",r.StatusCode)};return r,nil}
